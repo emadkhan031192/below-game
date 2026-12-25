@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>BELOW — Realistic 15 Stages</title>
+<title>BELOW — Final 15 Stages</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: #000; }
@@ -210,6 +210,23 @@
   #stageIntro .no { font-size:12px; letter-spacing:.55em; text-transform:uppercase; color:#aebfd2; }
   #stageIntro .name { font-family:Georgia,serif; font-size:clamp(30px,6vw,62px); letter-spacing:.18em; color:#eef4fa; margin-top:10px; }
   #stageIntro .line { width:72px; height:3px; background:#a51f26; margin:16px auto 0; border-radius:2px; }
+  #touchControls { position:absolute; inset:auto 0 0 0; z-index:32; display:none; justify-content:space-between;
+    align-items:flex-end; padding:0 14px 14px; pointer-events:none; }
+  #touchControls.show { display:flex; }
+  .ctl-group { display:flex; gap:12px; pointer-events:none; }
+  .ctl-btn { pointer-events:auto; width:64px; height:64px; border-radius:50%; border:1px solid rgba(230,240,250,.42);
+    background:rgba(4,8,13,.42); color:#eef4fa; font:700 22px system-ui; backdrop-filter:blur(3px); touch-action:none;
+    display:grid; place-items:center; text-shadow:0 2px 8px #000; }
+  .ctl-btn small { display:block; font-size:8px; letter-spacing:.14em; font-weight:700; }
+  .ctl-btn.action { border-color:rgba(255,205,110,.8); color:#ffe2a8; }
+  .ctl-btn.down { background:rgba(165,31,38,.55); transform:scale(.94); }
+  #threatCue { position:absolute; top:58px; left:50%; transform:translateX(-50%); z-index:31; pointer-events:none;
+    color:#fff; background:rgba(120,10,14,.55); border:1px solid rgba(255,180,180,.65); border-radius:999px;
+    padding:5px 12px; font-size:18px; opacity:0; transition:opacity .18s; }
+  #creditsRoll { display:none; margin:16px auto 0; max-width:620px; color:#dbe7f3; line-height:1.9;
+    font-family:Georgia,serif; font-size:15px; }
+  .setting-row input[type=range] { width:150px; accent-color:#c92832; }
+  #mute,#pauseBtn { opacity:.72; }
   @media (prefers-reduced-motion: reduce) {
     .pulse { animation: none; }
     #hint { transition: none; }
@@ -233,6 +250,17 @@
     <div id="modeTag"></div>
     <div id="touchP2" class="touch-label">P2 Blue · left half: ◀ ▶ · top tap jump · hold low hide</div>
     <div id="touchP1" class="touch-label">P1 Red · right half: ◀ ▶ · top tap jump · hold low hide</div>
+    <div id="threatCue" aria-hidden="true">👁</div>
+    <div id="touchControls" aria-label="Game controls">
+      <div class="ctl-group">
+        <button id="btnLeft" class="ctl-btn" type="button" aria-label="Move left">◀<small>LEFT</small></button>
+        <button id="btnRight" class="ctl-btn" type="button" aria-label="Move right">▶<small>RIGHT</small></button>
+      </div>
+      <div class="ctl-group">
+        <button id="btnAction" class="ctl-btn action" type="button" aria-label="Action">✋<small>ACTION</small></button>
+        <button id="btnJump" class="ctl-btn" type="button" aria-label="Jump">⬆<small>JUMP</small></button>
+      </div>
+    </div>
 
     <div id="titleOverlay" class="overlay" aria-label="BELOW main menu">
       <div class="title-rain"></div>
@@ -246,7 +274,7 @@
         <p class="kicker">A story with no words</p>
         <h1>BELOW</h1>
         <div class="scarf-line"></div>
-        <p class="chapter">15 Stages — A Mysterious Escape · Realistic Edition</p>
+        <p class="chapter">15 Stages — A Mysterious Escape · Final Edition</p>
         <div id="shellNav">
           <button id="continueBtn" class="shell-btn primary" type="button">Continue</button>
           <button id="newGameBtn" class="shell-btn" type="button">New Game</button>
@@ -260,14 +288,17 @@
           <h3>Settings</h3>
           <div class="setting-row"><span>🔊 Sound</span><button id="soundToggle" class="small-btn" type="button">On</button></div>
           <div class="setting-row"><span>📳 Vibration</span><button id="vibToggle" class="small-btn" type="button">On</button></div>
+          <div class="setting-row"><span>🎵 Music</span><input id="musicVol" type="range" min="0" max="100" value="80" aria-label="Music volume"></div>
+          <div class="setting-row"><span>🔔 Sound FX</span><input id="sfxVol" type="range" min="0" max="100" value="90" aria-label="Sound effects volume"></div>
+          <div class="setting-row"><span>⚡ Low quality (cheap phones)</span><button id="lowToggle" class="small-btn" type="button">Off</button></div>
           <div class="setting-row"><span>Progress</span><button id="resetProgressBtn" class="small-btn" type="button">Reset progress</button></div>
           <div class="row"><button class="small-btn panel-back" type="button">Back</button></div>
         </div>
         <div id="howPanel" class="screen-panel hidden">
           <h3>How to Play</h3>
-          <div>▶ <b>Move:</b> hold right / left side of screen, or arrow keys</div>
-          <div>⬆ <b>Jump / climb:</b> swipe up, tap top of screen, or ↑ / Space</div>
-          <div>⬇ <b>Hide / crouch / use:</b> hold low on screen, or ↓</div>
+          <div>◀ ▶ <b>Move:</b> on-screen LEFT / RIGHT, arrow keys, A/D, or gamepad</div>
+          <div>⬆ <b>Jump / climb:</b> JUMP button, ↑ / W / Space, or gamepad A</div>
+          <div>✋ <b>Action:</b> ACTION button or E — push, pull, grab, climb, turn valves/wheels, take key. Hold ↓ to crouch/hide.</div>
           <div>🧣 Find the hidden red scarf in every stage. No score — only curiosity.</div>
           <div><span style="color:#e0525a">P1 Red:</span> right half / arrows &nbsp;·&nbsp; <span style="color:#6db3e8">P2 Blue:</span> left half / WASD</div>
           <div>👻 <b>Ghost Race:</b> finish a stage, send your ghost code to a friend.</div>
@@ -310,7 +341,7 @@
           <div class="row"><button id="netConnectBtn" class="small-btn" type="button">3 · Connect</button></div>
           <p class="status" id="netStatus"></p>
         </div>
-        <p class="controls">P1 red: arrows / right half touch &nbsp;·&nbsp; P2 blue: WASD / left half touch<br>Swipe up — jump &nbsp;·&nbsp; Hold low — hide in the grass</p>
+        <p class="controls">◀ ▶ move &nbsp;·&nbsp; ⬆ jump &nbsp;·&nbsp; ✋ action (E) &nbsp;·&nbsp; ↓ hide<br>P2 blue: WASD / left half touch &nbsp;·&nbsp; gamepad supported</p>
         </div>
         <p class="credits">A game by Afzal E Services</p>
       </div>
@@ -331,6 +362,9 @@
           <h3>Settings</h3>
           <div class="setting-row"><span>🔊 Sound</span><button id="soundToggle2" class="small-btn" type="button">On</button></div>
           <div class="setting-row"><span>📳 Vibration</span><button id="vibToggle2" class="small-btn" type="button">On</button></div>
+          <div class="setting-row"><span>🎵 Music</span><input id="musicVol2" type="range" min="0" max="100" value="80" aria-label="Music volume"></div>
+          <div class="setting-row"><span>🔔 Sound FX</span><input id="sfxVol2" type="range" min="0" max="100" value="90" aria-label="Sound effects volume"></div>
+          <div class="setting-row"><span>⚡ Low quality</span><button id="lowToggle2" class="small-btn" type="button">Off</button></div>
         </div>
       </div>
     </div>
@@ -346,6 +380,7 @@
           <textarea id="ghostCodeOut" readonly></textarea>
           <div class="btn-row"><button id="ghostCopyBtn" class="small-btn" type="button">Copy ghost code + link</button></div>
         </div>
+        <div id="creditsRoll"></div>
         <div id="theoryBox">
           <h3 id="theoryQ"></h3>
           <div class="row" id="theoryBtns"></div>
@@ -425,6 +460,7 @@
   var truckT = -1;                       // seconds since truck started
   var chaseActive = false, chaseDone = false, gateClosed = false, gateT = 0;
   var endingSeq = 0, doorT = 0, endFade = 0, bellPlayed = false;
+  var finalSeq = 0, finalNote = 0, camZoom = 1, dangerLevel = 0, actionEdge = false, swapControl = false;
   var crateX = CRATE_START;
   var creatureX = 4200, creatureDir = 1;
   var splashCd = 0;
@@ -591,7 +627,7 @@
     g.globalAlpha = 0.55; g.fillStyle = rg; g.fillRect(0, 0, 128, 128);
     glowCache[color] = c; return c;
   }
-  function drawGlow(x, y, r, color, alpha) {
+  function drawGlow(x, y, r, color, alpha) { if (typeof settings !== 'undefined' && settings.lowQuality) alpha *= 0.35;
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = alpha;
     ctx.drawImage(glowSprite(color), x - r, y - r, r * 2, r * 2); ctx.restore();
   }
@@ -599,7 +635,8 @@
   var PMAX = 120, parts = [], partAcc = 0;
   for (var pi = 0; pi < PMAX; pi++) parts.push({ on: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, s: 2, kind: 'dust', col: '#fff', world: false, seed: pi * 1.37 });
   function spawnPart(kind, x, y, vx, vy, life, s, col, world) {
-    for (var i = 0; i < PMAX; i++) {
+    var cap = (typeof settings !== 'undefined' && settings.lowQuality) ? 42 : PMAX;
+    for (var i = 0; i < cap; i++) {
       var p = parts[i]; if (p.on) continue;
       p.on = true; p.kind = kind; p.x = x; p.y = y; p.vx = vx; p.vy = vy;
       p.life = life; p.max = life; p.s = s; p.col = col; p.world = !!world; return p;
@@ -614,7 +651,7 @@
     }
   }
   function ambientSpawn(dt) {
-    var e = env(); partAcc += dt * (e.part === 'rain' ? 46 : 15);
+    var e = env(); partAcc += dt * (e.part === 'rain' ? 46 : 15) * ((typeof settings !== 'undefined' && settings.lowQuality) ? 0.32 : 1);
     while (partAcc >= 1) {
       partAcc -= 1;
       var x = Math.random() * (W + 80) - 40, y = Math.random() * H;
@@ -747,7 +784,7 @@
   function heartPulse() {
     if (typeof S === 'undefined' || !S || S.stage !== 12) return 0.5 + 0.5 * Math.sin(time * 3.7);
     var pulled = 0; for (var i = 0; i < S.cables.length; i++) if (S.cables[i].pulled) pulled++;
-    var period = 1.7 + pulled * 0.45, ph = (S.beatT % period) / period;
+    var period = Math.max(0.95, 1.7 - pulled * 0.22), ph = (S.beatT % period) / period;
     return ph < 0.22 ? 1 - ph / 0.22 : 0;
   }
   /* far + mid layers + signature sky light (called right after sky fill) */
@@ -923,11 +960,11 @@
       machine: [340, 0.030, 50, 0.045], heart: [300, 0.014, 41, 0.05], wind: [950, 0.034, 0, 0],
       hall: [620, 0.012, 73, 0.012], dawn: [1500, 0.010, 110, 0.008] }[a] || [800, 0.03, 0, 0];
     try {
-      ambNodes.filter.frequency.setTargetAtTime(cfg[0], t, 0.6);
-      ambNodes.gain.gain.setTargetAtTime(cfg[1], t, 0.6);
-      if (cfg[2]) ambNodes.hum.frequency.setTargetAtTime(cfg[2], t, 0.6);
-      ambNodes.humGain.gain.setTargetAtTime(cfg[3], t, 0.6);
-      if (rainGainNode) rainGainNode.gain.setTargetAtTime(a === 'rain' ? 0.045 : 0.008, t, 0.6);
+      ambNodes.filter.frequency.setTargetAtTime(cfg[0], t, 1.35);
+      ambNodes.gain.gain.setTargetAtTime(cfg[1], t, 1.35);
+      if (cfg[2]) ambNodes.hum.frequency.setTargetAtTime(cfg[2], t, 1.35);
+      ambNodes.humGain.gain.setTargetAtTime(cfg[3], t, 1.35);
+      if (rainGainNode) rainGainNode.gain.setTargetAtTime(a === 'rain' ? 0.045 : 0.008, t, 1.35);
     } catch (err) { /* audio is decoration */ }
   }
 
@@ -1007,12 +1044,12 @@
     player2.face = 1; player2.crouch = false; player2.swimming = false; player2.onGround = true;
     ghostBoy.x = 120; ghostBoy.y = GROUND; ghostBoy.face = 1; ghostBoy.crouch = false; ghostBoy.swimming = false;
     ghostRec = (gameMode === 'solo' || gameMode === 'ghost') ? { samples: [], acc: 1 } : null;
-    camX = 0;
+    camX = 0; finalInitStage(1);
   }
   guards = makeGuards();
 
   /* ============================== audio ============================== */
-  var AC = null, master = null, muted = false;
+  var AC = null, master = null, muted = false, musicBus = null, sfxBus = null, reactiveGain = null, muffleFilter = null;
   function initAudio() {
     if (AC) { if (AC.resume) AC.resume(); setAmb(); return; }
     try {
@@ -1020,9 +1057,16 @@
       if (!Ctor) return;
       AC = new Ctor();
       master = AC.createGain(); master.gain.value = muted ? 0 : 0.9;
-      master.connect(AC.destination);
+      muffleFilter = AC.createBiquadFilter(); muffleFilter.type = 'lowpass'; muffleFilter.frequency.value = 18000;
+      master.connect(muffleFilter); muffleFilter.connect(AC.destination);
+      musicBus = AC.createGain(); musicBus.gain.value = (typeof settings !== 'undefined' ? settings.music : 0.8);
+      sfxBus = AC.createGain(); sfxBus.gain.value = (typeof settings !== 'undefined' ? settings.sfx : 0.9);
+      musicBus.connect(master); sfxBus.connect(master);
+      reactiveGain = AC.createGain(); reactiveGain.gain.value = 0.0001; reactiveGain.connect(musicBus);
+      [73.4, 110, 146.8].forEach(function(f){ var ro=AC.createOscillator(); ro.type='triangle'; ro.frequency.value=f;
+        var rg=AC.createGain(); rg.gain.value=0.33; ro.connect(rg); rg.connect(reactiveGain); ro.start(); });
       // low drone
-      var droneGain = AC.createGain(); droneGain.gain.value = 0.032; droneGain.connect(master);
+      var droneGain = AC.createGain(); droneGain.gain.value = 0.032; droneGain.connect(musicBus);
       [55, 55.6, 110.4].forEach(function (f, idx) {
         var o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = f;
         var g = AC.createGain(); g.gain.value = idx === 2 ? 0.35 : 1;
@@ -1039,17 +1083,17 @@
       var rainSrc = AC.createBufferSource(); rainSrc.buffer = buf; rainSrc.loop = true;
       var rainFilter = AC.createBiquadFilter(); rainFilter.type = 'lowpass'; rainFilter.frequency.value = 1150;
       var rainGain = AC.createGain(); rainGain.gain.value = 0.045;
-      rainSrc.connect(rainFilter); rainFilter.connect(rainGain); rainGain.connect(master);
+      rainSrc.connect(rainFilter); rainFilter.connect(rainGain); rainGain.connect(musicBus);
       rainSrc.start();
       rainGainNode = rainGain;
       // realistic-edition ambient layer: filtered noise + hum, retuned per stage by setAmb()
       var ambSrc = AC.createBufferSource(); ambSrc.buffer = buf; ambSrc.loop = true; ambSrc.playbackRate.value = 0.63;
       var ambFilter = AC.createBiquadFilter(); ambFilter.type = 'lowpass'; ambFilter.frequency.value = 800;
       var ambGain = AC.createGain(); ambGain.gain.value = 0.03;
-      ambSrc.connect(ambFilter); ambFilter.connect(ambGain); ambGain.connect(master); ambSrc.start();
+      ambSrc.connect(ambFilter); ambFilter.connect(ambGain); ambGain.connect(musicBus); ambSrc.start();
       var hum = AC.createOscillator(); hum.type = 'sine'; hum.frequency.value = 55;
       var humGain = AC.createGain(); humGain.gain.value = 0;
-      hum.connect(humGain); humGain.connect(master); hum.start();
+      hum.connect(humGain); humGain.connect(musicBus); hum.start();
       ambNodes = { filter: ambFilter, gain: ambGain, hum: hum, humGain: humGain };
       AC._noiseBuf = buf;
       setAmb();
@@ -1065,7 +1109,7 @@
       var t = AC.currentTime;
       g.gain.setValueAtTime(vol, t);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(f); f.connect(g); g.connect(master);
+      src.connect(f); f.connect(g); g.connect(sfxBus || master);
       src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.02);
     } catch (e) { /* audio is decoration */ }
   }
@@ -1076,10 +1120,20 @@
       var g = AC.createGain(); var t = AC.currentTime;
       g.gain.setValueAtTime(vol, t);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+      o.connect(g); g.connect(sfxBus || master); o.start(t); o.stop(t + dur + 0.02);
     } catch (e) { /* ignore */ }
   }
-  function sndStep() { noiseBurst(0.09, 420, 'lowpass', 0.10); }
+  function surfaceName() {
+    if (player.swimming) return 'water';
+    return ['mud','water','stone','tile','metal','metal','wood','metal','tile','grass','grass','metal','grass','wood','metal'][currentStage-1] || 'stone';
+  }
+  function sndStep() {
+    var surf = surfaceName();
+    var cfg = {mud:[300,'lowpass',0.11],water:[850,'bandpass',0.10],metal:[1900,'highpass',0.045],
+      wood:[520,'lowpass',0.09],tile:[1250,'bandpass',0.055],grass:[650,'bandpass',0.045],stone:[760,'lowpass',0.08]}[surf];
+    noiseBurst(0.09, cfg[0], cfg[1], cfg[2]);
+    if (surf === 'metal') tone(1240 + Math.random()*300, 0.08, 0.018, 'triangle');
+  }
   function sndSplash(big) { noiseBurst(big ? 0.5 : 0.28, 900, 'bandpass', big ? 0.22 : 0.12); }
   function sndDeath() { tone(64, 0.7, 0.30, 'sine'); noiseBurst(0.35, 300, 'lowpass', 0.20); }
   function sndCheckpoint() { tone(392, 1.6, 0.035); tone(587, 1.2, 0.018); }
@@ -1097,14 +1151,16 @@
   });
 
   /* ============================== input ============================== */
-  var keys = { left: false, right: false, crouch: false };    // P1 arrows
+  var keys = { left: false, right: false, crouch: false, action: false };    // P1 arrows
+  var btnInput = { left:false, right:false, action:false, down:false };
+  var padPrev = {};
   var keys2 = { left: false, right: false, crouch: false };   // P2 WASD
   var pointers = {};                     // id -> {xr, yr, sx, sy, swiped, who}
-  var input = { left: false, right: false, crouch: false };   // P1 merged
-  var input2 = { left: false, right: false, crouch: false };  // P2 merged
+  var input = { left: false, right: false, crouch: false, action: false };   // P1 merged
+  var input2 = { left: false, right: false, crouch: false, action: false };  // P2 merged
 
   function refreshInput() {
-    var l = keys.left, r = keys.right, c = keys.crouch;
+    var l = keys.left || btnInput.left, r = keys.right || btnInput.right, c = keys.crouch || keys.action || btnInput.action || btnInput.down;
     var l2 = keys2.left, r2 = keys2.right, c2 = keys2.crouch;
     for (var id in pointers) {
       var p = pointers[id];
@@ -1124,7 +1180,7 @@
         if (p.yr > 0.68) c = true;
       }
     }
-    input.left = l; input.right = r; input.crouch = c;
+    input.left = l; input.right = r; input.crouch = c; input.action = keys.action || btnInput.action; input2.action = false;
     input2.left = l2; input2.right = r2; input2.crouch = c2;
   }
   function queueJump(who) {
@@ -1189,6 +1245,7 @@
       if (!ev.repeat) queueJump(gameMode === 'two' ? 2 : t.who);
       ev.preventDefault();
     }
+    else if (k === 'e' || k === 'E' || k === 'f' || k === 'F') { if (!keys.action) actionEdge = true; keys.action = true; ev.preventDefault(); }
     else if (k === 'm' || k === 'M') muteBtn.click();
     refreshInput();
   });
@@ -1200,6 +1257,7 @@
     else if (k === 'a' || k === 'A') t.b.left = false;
     else if (k === 'd' || k === 'D') t.b.right = false;
     else if (k === 's' || k === 'S') t.b.crouch = false;
+    else if (k === 'e' || k === 'E' || k === 'f' || k === 'F') keys.action = false;
     refreshInput();
   });
 
@@ -1222,10 +1280,10 @@
     shareMsg.textContent = '';
     initAudio(); setAmb();
     modeTag.textContent = 'Stage ' + currentStage + ': ' + STAGES[currentStage].name + ' · ' + MODE_LABEL[gameMode] + (gameMode === 'online' ? (netRole === 'host' ? ' · You are Red' : ' · You are Blue') : '');
-    modeTag.style.display = 'block';
+    modeTag.style.display = 'none'; // final: no HUD during play
     var twoTouch = gameMode === 'two';
-    touchP1.style.display = twoTouch ? 'block' : 'none';
-    touchP2.style.display = twoTouch ? 'block' : 'none';
+    touchP1.style.display = 'none'; touchP2.style.display = 'none';
+    document.getElementById('touchControls').classList.add('show'); finalSeq = 0; finalNote = 0; swapControl = false;
     hint.textContent = gameMode === 'two'
       ? 'P2 blue: left half / WASD · P1 red: right half / arrows · ' + STAGES[currentStage].hint
       : gameMode === 'ghost'
@@ -1245,6 +1303,7 @@
     titleOverlay.classList.remove('hidden');
     modeTag.style.display = 'none';
     document.getElementById('pauseBtn').style.display = 'none';
+    document.getElementById('touchControls').classList.remove('show');
     showShellPanel(null);
     touchP1.style.display = 'none';
     touchP2.style.display = 'none';
@@ -1293,7 +1352,7 @@
   function die() {
     if (dying > 0 || mode !== 'playing' || endingSeq) return;
     deaths++;
-    dying = 1.05;
+    dying = 0.9;
     addShake(6);
     burst(player.x, player.y - 30, 18, 'dust', 'rgba(220,230,245,0.9)', 120);
     if (typeof buzz === 'function') buzz(60);
@@ -1466,6 +1525,7 @@ if (p.onGround && Math.abs(p.vx) > 24) {
       ripples.push({ x: DITCH_L + 60 + Math.random() * (DITCH_R - DITCH_L - 120), r: 2, a: 0.5 });
     }
     if (mode !== 'playing') return;
+    pollGamepad(); finalAudioTick(dt);
     if (currentStage > 1) { updateStage(dt); return; }
 
     if (dying > 0) {
@@ -1632,6 +1692,7 @@ if (p.onGround && Math.abs(p.vx) > 24) {
       movePlayer(player, input, dt, awake);
     }
 
+    finalUpdateStage1(dt);
     /* ---- camera ---- */
     var camFocus = (gameMode === 'two' || gameMode === 'online')
       ? (player.x + player2.x) / 2 : player.x + clamp(player.vx * 0.34, -95, 115);
@@ -1997,6 +2058,9 @@ if (p.onGround && Math.abs(p.vx) > 24) {
 
   function render() {
     ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    updateThreatCue();
+    if (finalSeq > 0) { drawFinalEnding(); return; }
+    if (camZoom !== 1) { ctx.translate(W/2,H/2); ctx.scale(camZoom,camZoom); ctx.translate(-W/2,-H/2); }
     if (shakeT > 0 && shakeMag > 0)
       ctx.translate((Math.random() - 0.5) * 2 * shakeMag, (Math.random() - 0.5) * 1.4 * shakeMag);
     if (currentStage > 1) { renderStage(); return; }
@@ -2358,7 +2422,7 @@ if (p.onGround && Math.abs(p.vx) > 24) {
       ctx.beginPath(); ctx.ellipse(ffx, 430 + (f % 2) * 34, 260, 30, 0, 0, Math.PI * 2); ctx.fill();
     }
 
-    drawEnvFront();    // near pines, rain/firefly particles, torch halo, checkpoint pulse
+    drawEnvFront(); drawInteractableRims();    // near pines, rain/firefly particles, torch halo, checkpoint pulse
     // exposure vignette
     if (exposure > 0.03 && !dying) {
       var ev = ctx.createRadialGradient(W / 2, H / 2, H * 0.34, W / 2, H / 2, H * 0.78);
@@ -2377,7 +2441,7 @@ if (p.onGround && Math.abs(p.vx) > 24) {
 
     // death fade
     if (dying > 0) {
-      var da = dying > 0.55 ? (1.05 - dying) / 0.5 : dying / 0.55;
+      var da = dying > 0.45 ? (0.9 - dying) / 0.45 : dying / 0.45;
       ctx.fillStyle = 'rgba(2,3,6,' + clamp(da, 0, 1) + ')';
       ctx.fillRect(0, 0, W, H);
     }
@@ -2495,6 +2559,7 @@ if (p.onGround && Math.abs(p.vx) > 24) {
       }
       S = base;
     }
+    finalInitStage(n);
   }
   function respawnStage() {
     var cx = S.checkpoints[checkpoint];
@@ -2646,6 +2711,7 @@ if (p.onGround && Math.abs(p.vx) > 24) {
   }
   function bellRinging() { return S && S.stage === 3 && (S.bellT % 9) < 4; }
   function crusherBottom(cr) {
+    if (S && S.hookBlockUntil && time < S.hookBlockUntil) return GROUND - 196;
     var ph = (time + cr.off) % 3.2;
     if (ph < 1.35) return GROUND - 196;
     if (ph < 1.62) return lerp(GROUND - 196, GROUND - 6, (ph - 1.35) / 0.27);
@@ -2654,7 +2720,8 @@ if (p.onGround && Math.abs(p.vx) > 24) {
   }
   function startStageEnding() {
     if (S.ending) return;
-    S.ending = true; endingSeq = 1;
+    if (currentStage === 15 && !(S.wheelProgress >= 1)) { S.wheelHint = 2; player.x = Math.min(player.x, S.endX - 90); return; }
+    S.ending = true; endingSeq = 1; if (currentStage === 15) { finalSeq = 0.001; finalNote = 0; }
     player.vx = 0; player2.vx = 0;
     sndBell();
   }
@@ -2675,6 +2742,7 @@ if (p.onGround && Math.abs(p.vx) > 24) {
     collectSecretCheck();
 
     if (S.ending) {
+      if (currentStage === 15 && finalSeq > 0) { finalEndingUpdate(dt); return; }
       var eps = activePlayers();
       for (var e = 0; e < eps.length; e++) {
         eps[e].x = Math.min(S.endX + 70 - e * 46, eps[e].x + 62 * dt);
@@ -2914,7 +2982,7 @@ if (p.onGround && Math.abs(p.vx) > 24) {
     }
     if (S.stage === 12) {
       var pulled = S.cables.filter(function (cb) { return cb.pulled; }).length;
-      var period = 1.7 + pulled * 0.45;
+      var period = Math.max(0.95, 1.7 - pulled * 0.22); // rhythm speeds up as cables pull
       S.beatT += dt;
       var beatPh = (S.beatT % period) / period;
       var loud = beatPh < 0.22;
@@ -2947,7 +3015,7 @@ if (p.onGround && Math.abs(p.vx) > 24) {
       S.memory = lx > 3000 && lx < 5600 ? Math.min(1, S.memory + dt / 2.5) : Math.max(0, S.memory - dt / 2);
       if (input.crouch && player.onGround) {
         S.deepT += dt;
-        if (S.deepT > 6) { S.deepT = 0; die(); return; }
+        if (S.deepT > 6) { S.deepT = 0; /* Mother: no danger in final spec */ }
       } else S.deepT = Math.max(0, S.deepT - dt * 2);
     }
     if (S.stage === 14) {
@@ -2985,6 +3053,8 @@ if (p.onGround && Math.abs(p.vx) > 24) {
       } else S.grace = Math.max(0, S.grace - dt * 2);
     }
 
+    finalUpdateStage(dt);
+    if (dying > 0) return;
     /* ---- movement ---- */
     if (gameMode === 'two') {
       moveGeneric(player, input, dt);
@@ -2997,6 +3067,8 @@ if (p.onGround && Math.abs(p.vx) > 24) {
         behind.y = ahead.swimming ? ahead.y : GROUND;
         behind.onGround = !ahead.swimming;
       }
+    } else if (S.stage === 10 && swapControl && S.companion && !S.companion.vanished) {
+      moveGeneric(S.companion, input, dt); S.companion.crouch = input.crouch;
     } else {
       moveGeneric(player, input, dt);
     }
@@ -3030,6 +3102,7 @@ if (p.onGround && Math.abs(p.vx) > 24) {
     if (gameMode === 'ghost' && ghostPlay) drawBoy(ghostBoy, 0.42);
     var ps = activePlayers();
     if (S.stage === 10 && gameMode !== 'two' && S.companion && !S.companion.vanished) drawBoy(S.companion, 0.92);
+    if (S.stage === 15 && gameMode !== 'two' && S.blue) drawBoy(S.blue, 0.96);
     if (S.stage === 9 && mode === 'playing') {
       var reflBoy = { x: S.reflX, y: player.y, vx: -player.vx, vy: player.vy, face: -player.face,
         crouch: player.crouch, swimming: false, runPhase: player.runPhase, h: player.h, scarf: '#2b6cb0' };
@@ -3611,7 +3684,7 @@ if (p.onGround && Math.abs(p.vx) > 24) {
     }
     if (n === 12) {
       var pulled = S.cables.filter(function (cb) { return cb.pulled; }).length;
-      var period = 1.7 + pulled * 0.45;
+      var period = Math.max(0.95, 1.7 - pulled * 0.22); // rhythm speeds up as cables pull
       var beatPh = (S.beatT % period) / period;
       var pulse = beatPh < 0.22 ? 1 - beatPh / 0.22 : 0;
       sx = 4050 - camX * 0.55;
@@ -3715,6 +3788,7 @@ if (p.onGround && Math.abs(p.vx) > 24) {
     else if (S.stage === 5) drawStage5();
     else drawStageNew();
     drawEnvFront();    // near parallax, particles, signature lighting
+    drawInteractableRims();
     drawFogBands(0.05);
     if (exposure > 0.03 && !dying) {
       var ev = ctx.createRadialGradient(W / 2, H / 2, H * 0.34, W / 2, H / 2, H * 0.78);
@@ -3728,7 +3802,7 @@ if (p.onGround && Math.abs(p.vx) > 24) {
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, W, 26); ctx.fillRect(0, H - 26, W, 26);
     if (dying > 0) {
-      var da = dying > 0.55 ? (1.05 - dying) / 0.5 : dying / 0.55;
+      var da = dying > 0.45 ? (0.9 - dying) / 0.45 : dying / 0.45;
       ctx.fillStyle = 'rgba(2,3,6,' + clamp(da, 0, 1) + ')'; ctx.fillRect(0, 0, W, H);
     }
     if (endFade > 0) {
@@ -3860,7 +3934,7 @@ if (p.onGround && Math.abs(p.vx) > 24) {
       }
     } else if (msg.t === 'die' && netRole === 'guest') {
       deaths = msg.deaths;
-      if (dying <= 0 && mode === 'playing' && !endingSeq) { dying = 1.05; sndDeath(); }
+      if (dying <= 0 && mode === 'playing' && !endingSeq) { dying = 0.9; sndDeath(); }
     } else if (msg.t === 'ending' && netRole === 'guest') {
       if (!endingSeq) {
         endingSeq = 1;
@@ -4139,12 +4213,19 @@ if (p.onGround && Math.abs(p.vx) > 24) {
     progress.completed[currentStage] = true;
     progress.unlocked = Math.max(progress.unlocked || 1, Math.min(15, currentStage + 1));
     saveProgress(); refreshStageMenu();
-    document.getElementById('endTitle').innerHTML = 'TO BE<br>CONTINUED…';
+    var isFinal = currentStage === 15;
+    document.getElementById('endTitle').innerHTML = isFinal ? 'BELOW' : 'TO BE<br>CONTINUED…';
     document.getElementById('nextChapter').textContent = currentStage < 15
       ? 'Stage ' + (currentStage + 1) + ': ' + STAGES[currentStage + 1].name
-      : 'Stage 16: The Climb — coming next';
+      : 'Morning. The heart is silent. Everyone is awake.';
     document.getElementById('nextBtn').style.display = currentStage < 15 ? '' : 'none';
-    renderTheory();
+    document.getElementById('theoryBox').style.display = isFinal ? 'none' : '';
+    var cr = document.getElementById('creditsRoll');
+    cr.style.display = isFinal ? 'block' : 'none';
+    if (isFinal) cr.innerHTML = 'The sleepers lift their heads.<br>The creatures swim out to sea.<br>Two boys stand on the shore — the red scarf moves in the wind.' +
+      (scarfCount() >= 15 ? '<br><b>🧣 All 15 secret scarves found — she kept every promise.</b>' : '<br>Secret scarves ' + scarfCount() + '/15 — ' + (15-scarfCount()) + ' still hidden below.') +
+      '<br><br>BELOW<br>A game by Afzal E Services<br>Story, art, puzzles and sound — original.';
+    if (!isFinal) renderTheory();
     var line = 'Stage ' + currentStage + ': ' + STAGES[currentStage].name +
       '  ·  Time ' + fmtTime(playTime) + '  ·  Deaths ' + deaths +
       '  ·  Secret scarves ' + scarfCount() + '/15';
@@ -4167,6 +4248,7 @@ if (p.onGround && Math.abs(p.vx) > 24) {
       box.style.display = 'none';
     }
     document.getElementById('pauseBtn').style.display = 'none';
+    document.getElementById('touchControls').classList.remove('show');
     endOverlay.classList.remove('hidden');
     if (gameMode === 'online' && netRole === 'host') netSend({ t: 'finished', time: playTime, deaths: deaths });
   }
@@ -4187,10 +4269,10 @@ if (p.onGround && Math.abs(p.vx) > 24) {
 
   /* ============================== proper game shell ============================== */
   var paused = false;
-  var settings = { sound: true, vibration: true };
+  var settings = { sound: true, vibration: true, music: 0.8, sfx: 0.9, lowQuality: false };
   try {
     var savedSettings = JSON.parse(localStorage.getItem('below15Settings') || 'null');
-    if (savedSettings) { settings.sound = savedSettings.sound !== false; settings.vibration = savedSettings.vibration !== false; }
+    if (savedSettings) { settings.sound = savedSettings.sound !== false; settings.vibration = savedSettings.vibration !== false; if (typeof savedSettings.music==='number') settings.music=savedSettings.music; if (typeof savedSettings.sfx==='number') settings.sfx=savedSettings.sfx; settings.lowQuality = !!savedSettings.lowQuality; }
   } catch (e) {}
   function saveSettings() { try { localStorage.setItem('below15Settings', JSON.stringify(settings)); } catch (e) {} }
   function buzz(pattern) {
@@ -4206,6 +4288,11 @@ if (p.onGround && Math.abs(p.vx) > 24) {
     muted = !settings.sound;
     muteBtn.classList.toggle('muted', muted);
     if (master) master.gain.value = muted ? 0 : 0.9;
+    if (musicBus) musicBus.gain.value = settings.music;
+    if (sfxBus) sfxBus.gain.value = settings.sfx;
+    ['musicVol','musicVol2'].forEach(function(id){var el=document.getElementById(id); if(el) el.value=Math.round(settings.music*100);});
+    ['sfxVol','sfxVol2'].forEach(function(id){var el=document.getElementById(id); if(el) el.value=Math.round(settings.sfx*100);});
+    ['lowToggle','lowToggle2'].forEach(function(id){var el=document.getElementById(id); if(el) el.textContent=settings.lowQuality?'On':'Off';});
   }
   function setSound(on) { settings.sound = on; saveSettings(); syncSettingsUI(); if (on) initAudio(); }
   function toggleSound() { setSound(!settings.sound); }
@@ -4296,6 +4383,401 @@ if (p.onGround && Math.abs(p.vx) > 24) {
   syncSettingsUI();
   refreshStageMenu();
 
+  /* ================= FINAL EDITION: spec mechanics, controls, audio, ending ================= */
+  var finalOneShotT = 3, finalDanger = 0;
+  function finalInitStage(n) {
+    dangerLevel = 0; camZoom = 1;
+    if (n === 1) { window.__belowLog = { pushed:false }; return; }
+    if (!S) return;
+    S.final = true;
+    if (n === 2) { S.waterLevel = 0; S.chains = [1250, 3350, 5750]; S.stir = 0; S.grabbed = false; }
+    if (n === 3) { S.bellRopeX = 7350; S.bellRung = false; S.guardShift = 0; }
+    if (n === 4) { S.poseGate = 0; }
+    if (n === 5) { S.hookX = 4700; S.hookUsed = false; S.hookBlockUntil = 0; }
+    if (n === 6) { S.swing = 0; S.swinging = false; }
+    if (n === 7) { S.clockX = 4300; S.clockDistract = 0; S.splashWarn = 0; }
+    if (n === 8) { S.beams = [2250, 3650, 5050, 6250]; S.uncoupleX = 6500; S.uncoupled = false; }
+    if (n === 9) { S.falseDoorX = 6600; S.trueDoorX = 7150; S.trueDoor = false; }
+    if (n === 10) { S.seesawX = 4100; S.captured = false; S.swapCd = 0; }
+    if (n === 13) { S.tieProgress = 0; S.tied = false; S.stones = 0; S.stoneCd = 0; }
+    if (n === 14) { S.lanterns = [{x:1500,on:true},{x:4100,on:true},{x:6300,on:true}]; S.maskT = 0; }
+    if (n === 15) {
+      S.wheelProgress = 0; S.wheelHint = 0; S.unlocked = false;
+      S.blue = { x: 70, y: GROUND, vx:0, vy:0, face:1, crouch:false, onGround:true, swimming:false,
+        runPhase:0, strideAcc:0, jumpBuffer:0, coyote:0, pushing:false, name:'Blue', scarf:'#2b6cb0', h:56 };
+    }
+  }
+  function nearX(x, r) { return Math.abs(player.x - x) < (r || 70); }
+  function showHintOnce(text) { hint.textContent = text; hint.classList.add('show'); hintShown = true; }
+  function finalUpdateStage1(dt) {
+    // log puzzle is the crate (push/pull with ACTION or movement); drain exit is the wall door.
+    if (nearX(crateX + 29, 86) && input.action) player.pushing = true;
+    camZoom = lerp(camZoom, (truckT >= 0 && truckT < 5 && player.x < 900) ? 1.08 : 1, Math.min(1, dt * 1.4));
+    dangerLevel = Math.max(exposure, chaseActive ? 0.85 : 0); actionEdge = false;
+  }
+  function finalUpdateStage(dt) {
+    if (!S) return;
+    var n = S.stage;
+    dangerLevel = exposure;
+    camZoom = lerp(camZoom, (n === 13 && S.memory > 0.25) ? 1.14 : 1, Math.min(1, dt * 1.2));
+    if (n === 2) {
+      // valves change water level; chains restore breath; creature stillness
+      var opened = S.gates.filter(function(g){return g.open>=1;}).length;
+      S.waterLevel = opened / S.gates.length;
+      S.grabbed = false;
+      for (var ci=0; ci<S.chains.length; ci++) if (nearX(S.chains[ci],64) && input.action) {
+        S.grabbed = true; S.breath = Math.min(1, S.breath + dt/0.8); player.vy *= 0.82;
+        if (Math.random()<dt*4) noiseBurst(0.08,2400,'highpass',0.035);
+      }
+      var movingFast = Math.abs(player.vx) > 118;
+      if (player.swimming && Math.abs(player.x - S.creatureX) < 330 && movingFast && !S.grabbed) {
+        S.stir += dt; dangerLevel = Math.max(dangerLevel, 0.45 + S.stir*0.25);
+        if (S.stir > 2.2) { die(); return; }
+      } else S.stir = Math.max(0, S.stir - dt*1.4);
+      if (S.stir > 0.55) showHintOnce('Stay still… it is listening');
+    }
+    if (n === 3 && nearX(S.bellRopeX, 80) && input.action && !S.bellRung) {
+      S.bellRung = true; S.bellT = 0; S.guardShift = 1; exposure = 0; sndBell(); addShake(2.5);
+      showHintOnce('The bell shifts the guards — go with the crowd');
+    }
+    if (n === 5 && nearX(S.hookX, 86) && input.action && !S.hookUsed) {
+      S.hookUsed = true; S.hookBlockUntil = time + 9; sndGate();
+      showHintOnce('Hook jammed in the gears — crushers stopped');
+    }
+    if (n === 6) {
+      if (input.action) { S.swinging = true; S.swing = Math.sin(time*2.1)*120; player.x += Math.cos(time*2.1)*58*dt; }
+      else S.swinging = false;
+      dangerLevel = Math.max(dangerLevel, S.eyeOpen * 0.7);
+    }
+    if (n === 7) {
+      if (nearX(S.clockX, 90) && input.action && S.clockDistract <= 0) {
+        S.clockDistract = 6; sndBell(); showHintOnce('The clock rings — the Watcher turns away');
+      }
+      if (S.clockDistract > 0) {
+        S.clockDistract -= dt;
+        S.teacher.dir = S.teacher.x < S.clockX ? 1 : -1;
+        S.teacher.x += S.teacher.dir * 54 * dt;
+        exposure = Math.max(0, exposure - dt*2);
+      }
+      if (!player.crouch && Math.abs(player.vx) > 150 && player.onGround) {
+        S.splashWarn += dt; dangerLevel = Math.max(dangerLevel, 0.55);
+        if (S.splashWarn > 1.1) { exposure += dt*0.8; showHintOnce('Splashing draws the Watcher — walk slow'); }
+      } else S.splashWarn = Math.max(0, S.splashWarn - dt);
+    }
+    if (n === 8) {
+      for (var bi=0; bi<S.beams.length; bi++) {
+        if (Math.abs(player.x - S.beams[bi]) < 30 && !player.crouch && player.onGround) { die(); return; }
+        if (Math.abs(player.x - S.beams[bi]) < 170) dangerLevel = Math.max(dangerLevel, 0.4);
+      }
+      if (nearX(S.uncoupleX, 86) && input.action && !S.uncoupled) {
+        S.uncoupled = true; S.shake = 1; sndGate(); tone(66,1.6,0.2);
+        showHintOnce('Carriage uncoupled — it rolls toward the mirrors');
+      }
+      if (player.x > 7450 && !S.uncoupled) { player.x = 7450; showHintOnce('✋ ACTION at the coupling to uncouple the carriage'); }
+    }
+    if (n === 9) {
+      if (nearX(S.falseDoorX, 64) && input.action) {
+        player.x = 6200; exposure = 0; tone(196,1.2,0.08);
+        showHintOnce('False door. Watch his reflection.');
+      }
+      if (nearX(S.trueDoorX, 72) && input.action && !S.trueDoor) {
+        S.trueDoor = true; sndCheckpoint(); showHintOnce('The true door opens into moonlight');
+      }
+      if (player.x > 7550 && !S.trueDoor) { player.x = 7550; showHintOnce('Find the true door — ✋ ACTION'); }
+    }
+    if (n === 10) {
+      S.swapCd = Math.max(0, S.swapCd - dt);
+      if (actionEdge && S.swapCd <= 0 && gameMode !== 'two') {
+        swapControl = !swapControl; S.swapCd = 0.45; tone(swapControl?660:440,0.5,0.05);
+        showHintOnce(swapControl ? 'You are Blue now' : 'You are Red now');
+      }
+      if (nearX(S.seesawX, 96) && input.action && player.onGround) {
+        player.vy = -760; player.vx += 190; player.onGround = false; noiseBurst(0.2,900,'bandpass',0.08);
+        showHintOnce('Seesaw launch!');
+      }
+      if (player.x > 7280 && !S.captured) {
+        S.captured = true;
+        if (S.companion) S.companion.vanished = true;
+        tone(73,1.8,0.18,'triangle'); addShake(4);
+        showHintOnce('Guards took Blue. Chase them.');
+      }
+      dangerLevel = Math.max(dangerLevel, S.captured ? 0.75 : 0.25);
+    }
+    if (n === 13) {
+      S.stoneCd = Math.max(0, S.stoneCd - dt);
+      if (nearX(4300, 120) && input.action && !S.tied) {
+        S.tieProgress += dt / 2.6; S.memory = Math.min(1, S.memory + dt);
+        if (S.tieProgress >= 1) { S.tied = true; sndCheckpoint(); showHintOnce('She tied the scarf. “Come back.”'); }
+      }
+      if (actionEdge && S.stoneCd <= 0 && !nearX(4300,140)) {
+        S.stoneCd = 0.7; S.stones++;
+        burst(player.x + player.face*90, GROUND-58, 8, 'bubble', 'rgba(255,238,190,0.9)', 55);
+        tone(520+S.stones*40,0.7,0.035);
+      }
+      if (player.x > 7480 && !S.tied) { player.x = 7480; showHintOnce('Hold ✋ ACTION beside her — let her tie the scarf'); }
+      dangerLevel = 0;
+    }
+    if (n === 14) {
+      S.maskT += dt;
+      var maskAdjust = (S.maskT % 11) > 8.6; // guards pause to adjust masks
+      if (maskAdjust) for (var pa=0; pa<S.patrols.length; pa++) S.patrols[pa].x -= S.patrols[pa].dir * S.patrols[pa].speed * dt * (S.alarm?1.65:1);
+      for (var li=0; li<S.lanterns.length; li++) {
+        var lan = S.lanterns[li];
+        if (lan.on && nearX(lan.x, 72) && input.action) {
+          lan.on = false; noiseBurst(0.25,700,'bandpass',0.06);
+          showHintOnce('Lantern snuffed — darkness helps you');
+        }
+      }
+      var litLanterns = S.lanterns.filter(function(l){return l.on;}).length;
+      if (litLanterns < 3) exposure = Math.max(0, exposure - dt*0.35*(3-litLanterns));
+      dangerLevel = Math.max(dangerLevel, S.alarm ? 0.9 : 0.35);
+    }
+    if (n === 15) {
+      // Blue returns; in solo he follows, in Two Boys player2 is Blue.
+      var blue = gameMode === 'two' ? player2 : S.blue;
+      if (gameMode !== 'two') {
+        var target = S.wheelProgress > 0 || player.x > 7200 ? 7800 : player.x - 76;
+        var dxb = target - blue.x;
+        blue.face = dxb < 0 ? -1 : 1;
+        if (Math.abs(dxb) > 16) { blue.x += clamp(dxb, -262*dt, 262*dt); blue.runPhase += dt*10; }
+        if (Math.abs(player.x - blue.x) > 950) blue.x = player.x - 80;
+        blue.y = GROUND; blue.crouch = player.x > 7200 && input.action;
+      }
+      if (player.x > 7420 && !S.unlocked) {
+        S.unlocked = true; sndGate(); showHintOnce('Key turns. Blue is here. Turn both wheels together — hold ✋ ACTION');
+      }
+      var atWheel = player.x > 7420;
+      var blueAtWheel = blue.x > 7420 || gameMode === 'two';
+      if (atWheel && blueAtWheel && input.action) {
+        S.wheelProgress = Math.min(1, S.wheelProgress + dt/4.2);
+        addShake(1.2); S.waterY = Math.max(300, S.waterY - 9*dt);
+        if (Math.random()<dt*5) noiseBurst(0.3,180,'lowpass',0.14);
+        if (S.wheelProgress >= 1) { startStageEnding(); return; }
+      } else if (atWheel && S.wheelProgress < 1) {
+        showHintOnce('Hold ✋ ACTION — both wheels, together');
+      }
+      dangerLevel = Math.max(dangerLevel, 0.55 + S.wheelProgress*0.3);
+    }
+    actionEdge = false;
+  }
+  function toneMusic(freq, dur, vol) {
+    if (!AC || muted) return;
+    try {
+      var o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime;
+      o.type='sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(musicBus || master); o.start(t); o.stop(t+dur+0.02);
+    } catch(e) {}
+  }
+  function finalAudioTick(dt) {
+    if (!AC || muted) return;
+    var danger = clamp(Math.max(dangerLevel, exposure), 0, 1);
+    if (reactiveGain) reactiveGain.gain.setTargetAtTime(0.0001 + danger*danger*0.055, AC.currentTime, 0.45);
+    if (muffleFilter) {
+      var under = player.swimming || currentStage===2 && player.y>396;
+      muffleFilter.frequency.setTargetAtTime(under ? 650 : 18000, AC.currentTime, 0.25);
+    }
+    finalOneShotT -= dt;
+    if (finalOneShotT <= 0 && mode === 'playing') {
+      finalOneShotT = 3.5 + Math.random()*5;
+      var a = env().amb;
+      if (currentStage===1) { if (Math.random()<0.4) tone(880,0.7,0.025); else noiseBurst(0.12,2600,'highpass',0.03); }
+      else if (a==='water') noiseBurst(0.5,700,'bandpass',0.04);
+      else if (a==='machine') noiseBurst(0.16,520,'bandpass',0.05);
+      else if (a==='hall') tone(1180,0.35,0.018);
+      else if (a==='dawn') tone(990+Math.random()*500,0.5,0.022);
+      else if (a==='wind') noiseBurst(1.1,900,'bandpass',0.032);
+      else if (a==='heart') tone(49,0.6,0.12);
+      else if (a==='bell') tone(220,2.4,0.03);
+    }
+  }
+  function drawInteractableRims() {
+    if (mode !== 'playing') return;
+    var pts = [];
+    if (currentStage===1) pts=[[crateX+29,GROUND-30]];
+    else if (S) {
+      if (S.stage===2) pts=S.chains.map(function(x){return [x,392];}).concat(S.gates.filter(function(g){return !g.stuck;}).map(function(g){return [g.valveX,392];}));
+      else if (S.stage===3) pts=[[S.bellRopeX,GROUND-70]];
+      else if (S.stage===5) pts=[[S.hookX,GROUND-90]];
+      else if (S.stage===7) pts=[[S.clockX,GROUND-90]];
+      else if (S.stage===8) pts=[[S.uncoupleX,GROUND-60]];
+      else if (S.stage===9) pts=[[S.falseDoorX,GROUND-70],[S.trueDoorX,GROUND-70]];
+      else if (S.stage===10) pts=[[S.seesawX,GROUND-30]];
+      else if (S.stage===12) pts=S.cables.map(function(c){return [c.x,GROUND-80];});
+      else if (S.stage===13) pts=[[4300,GROUND-60]];
+      else if (S.stage===14) pts=S.lanterns.filter(function(l){return l.on;}).map(function(l){return [l.x,GROUND-90];});
+      else if (S.stage===15) pts=[[7720,300],[7780,300]];
+    }
+    var pulse=0.55+Math.sin(time*4)*0.25;
+    for (var i=0;i<pts.length;i++){ var x=pts[i][0]-camX,y=pts[i][1];
+      if(x<-60||x>W+60) continue;
+      drawGlow(x,y,44,'#ffe2a8',0.5*pulse);
+      ctx.strokeStyle='rgba(255,226,168,'+(0.55*pulse)+')';ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(x,y,17+Math.sin(time*4)*3,0,Math.PI*2);ctx.stroke();
+      if (Math.abs(player.x-pts[i][0])<95){ctx.fillStyle='rgba(255,240,210,0.95)';ctx.font='700 13px system-ui';ctx.textAlign='center';ctx.fillText('✋',x,y-28);ctx.textAlign='left';}
+    }
+  }
+  function updateThreatCue() {
+    var el = document.getElementById('threatCue');
+    if (!el) return;
+    var d = mode==='playing' ? clamp(Math.max(dangerLevel, exposure),0,1) : 0;
+    el.style.opacity = d > 0.18 ? String(0.35 + d*0.65) : '0';
+    el.textContent = d > 0.72 ? '👁 !' : '👁';
+  }
+  function pollGamepad() {
+    try {
+      var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      var gp = null;
+      for (var i=0;i<pads.length;i++) if (pads[i] && pads[i].connected) { gp=pads[i]; break; }
+      if (!gp) return;
+      var ax = gp.axes[0] || 0;
+      btnInput.left = btnInput.left || ax < -0.35 || !!(gp.buttons[14] && gp.buttons[14].pressed);
+      btnInput.right = btnInput.right || ax > 0.35 || !!(gp.buttons[15] && gp.buttons[15].pressed);
+      var jump = !!(gp.buttons[0] && gp.buttons[0].pressed);
+      var act = !!((gp.buttons[2] && gp.buttons[2].pressed) || (gp.buttons[1] && gp.buttons[1].pressed));
+      var down = (gp.axes[1]||0) > 0.55 || !!(gp.buttons[13] && gp.buttons[13].pressed);
+      if (jump && !padPrev.jump) queueJump(localWho());
+      if (act && !padPrev.act) actionEdge = true;
+      btnInput.action = btnInput.action || act;
+      btnInput.down = down;
+      var start = !!(gp.buttons[9] && gp.buttons[9].pressed);
+      if (start && !padPrev.start && mode==='playing') setPaused(!paused);
+      padPrev = {jump:jump, act:act, start:start};
+      refreshInput();
+      // clear transient pad contributions next poll by recomputing from buttons each frame:
+      btnInput.left = document.getElementById('btnLeft').classList.contains('down') || ax < -0.35 || !!(gp.buttons[14] && gp.buttons[14].pressed);
+      btnInput.right = document.getElementById('btnRight').classList.contains('down') || ax > 0.35 || !!(gp.buttons[15] && gp.buttons[15].pressed);
+      btnInput.action = document.getElementById('btnAction').classList.contains('down') || act;
+    } catch(e) {}
+  }
+  function bindCtl(id, prop, isJump) {
+    var el = document.getElementById(id); if (!el) return;
+    function down(ev) {
+      ev.preventDefault(); ev.stopPropagation(); initAudio();
+      el.classList.add('down');
+      if (isJump) queueJump(localWho());
+      else { if (prop==='action' && !btnInput.action) actionEdge = true; btnInput[prop]=true; }
+      refreshInput();
+    }
+    function up(ev) { ev.preventDefault(); el.classList.remove('down'); if (!isJump) btnInput[prop]=false; refreshInput(); }
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('pointerleave', up);
+    el.addEventListener('contextmenu', function(ev){ev.preventDefault();});
+  }
+  bindCtl('btnLeft','left',false); bindCtl('btnRight','right',false);
+  bindCtl('btnAction','action',false); bindCtl('btnJump',null,true);
+  ['musicVol','musicVol2'].forEach(function(id){ var el=document.getElementById(id); if(el) el.addEventListener('input',function(){ settings.music=el.value/100; saveSettings(); syncSettingsUI(); }); });
+  ['sfxVol','sfxVol2'].forEach(function(id){ var el=document.getElementById(id); if(el) el.addEventListener('input',function(){ settings.sfx=el.value/100; saveSettings(); syncSettingsUI(); }); });
+  ['lowToggle','lowToggle2'].forEach(function(id){ var el=document.getElementById(id); if(el) el.addEventListener('click',function(){ settings.lowQuality=!settings.lowQuality; saveSettings(); syncSettingsUI(); }); });
+
+  /* ---- FINAL ENDING: gate breaks -> flood -> morning -> shore -> credits ---- */
+  var LULLABY = [392,440,494,587,494,440,392,330,392,440,494,440,392,0,330,294,330,392];
+  function finalEndingUpdate(dt) {
+    finalSeq += dt;
+    camZoom = lerp(camZoom, finalSeq > 10 ? 1.12 : 1.04, Math.min(1,dt*0.7));
+    if (finalSeq < 3 && Math.random()<dt*8) { addShake(3); noiseBurst(0.5,160,'lowpass',0.2); }
+    var noteIdx = Math.floor(finalSeq / 1.05);
+    if (noteIdx !== finalNote && noteIdx < LULLABY.length) {
+      finalNote = noteIdx;
+      if (LULLABY[noteIdx]) { toneMusic(LULLABY[noteIdx], 2.2, 0.075); toneMusic(LULLABY[noteIdx]/2, 2.6, 0.035); }
+    }
+    if (finalSeq >= 19 && mode === 'playing') { mode='ended'; finalSeq=0; camZoom=1; finishChapter(); }
+  }
+  function drawFinalEnding() {
+    var t = finalSeq;
+    // sky: storm -> flood white -> morning gold
+    var g = ctx.createLinearGradient(0,0,0,H);
+    if (t < 4) { g.addColorStop(0,'#101c2a'); g.addColorStop(1,'#2b4a66'); }
+    else if (t < 8) { g.addColorStop(0,'#7d94a8'); g.addColorStop(1,'#d9e6ee'); }
+    else { g.addColorStop(0,'#f7c873'); g.addColorStop(0.55,'#ffe9b8'); g.addColorStop(1,'#fff7dd'); }
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    if (t >= 7) { // sun
+      drawGlow(W*0.72,120,260,'#ffe9b0',0.9);
+      ctx.fillStyle='#fff3cf'; ctx.beginPath(); ctx.arc(W*0.72,120,42,0,Math.PI*2); ctx.fill();
+    }
+    // dam / gate breaking
+    var gateOpen = clamp(t/3.2,0,1);
+    ctx.fillStyle='rgba(18,30,44,0.96)';
+    ctx.fillRect(W*0.58,70,54,GROUND-70); ctx.fillRect(W*0.82,70,54,GROUND-70);
+    ctx.save(); ctx.translate(W*0.70,GROUND); ctx.rotate(-gateOpen*0.9);
+    ctx.fillRect(-8,-330,16,330); ctx.restore();
+    ctx.save(); ctx.translate(W*0.70,GROUND); ctx.rotate(gateOpen*0.9);
+    ctx.fillRect(-8,-330,16,330); ctx.restore();
+    // flood water
+    var waterY = t<3 ? lerp(500,330,t/3) : lerp(330,452,clamp((t-3)/6,0,1));
+    var wg=ctx.createLinearGradient(0,waterY,0,H);
+    wg.addColorStop(0, t>=8?'rgba(255,220,150,0.88)':'rgba(70,150,190,0.92)');
+    wg.addColorStop(1,'rgba(8,34,54,0.98)');
+    ctx.fillStyle=wg; ctx.beginPath(); ctx.moveTo(0,H);
+    for (var x=0;x<=W;x+=24) ctx.lineTo(x, waterY + Math.sin(time*2.6+x*0.03)*5);
+    ctx.lineTo(W,H); ctx.closePath(); ctx.fill();
+    if (t>=4 && t<9) { // foam burst
+      ctx.fillStyle='rgba(255,255,255,0.75)';
+      for (var i=0;i<70;i++){ var fx=(i*137+time*180)%W, fy=waterY-8-((i*53+time*90)%90);
+        ctx.beginPath(); ctx.arc(fx,fy,2+(i%4),0,Math.PI*2); ctx.fill(); }
+    }
+    // shore
+    ctx.fillStyle=t>=8?'#4d3313':'#122233';
+    ctx.beginPath(); ctx.ellipse(W*0.30,H+30,430,120,0,Math.PI,0); ctx.fill();
+    // sleepers lift heads (morning)
+    if (t>=8) {
+      var lift=clamp((t-8)/3,0,1);
+      for (var si=0;si<9;si++){
+        var sx=90+si*62, sy=GROUND+18;
+        drawPerson(sx,sy,82,0,false,'rgba(24,16,10,0.92)');
+        ctx.fillStyle='rgba(255,240,210,0.95)';
+        ctx.beginPath(); ctx.arc(sx,sy-82+ (1-lift)*10,3,0,Math.PI*2); ctx.fill();
+      }
+    }
+    // creatures swim to sea
+    if (t>=6) {
+      for (var ci2=0;ci2<3;ci2++){
+        var cx=W*0.55+ci2*150+Math.sin(time*0.7+ci2)*18, cy=waterY+34+ci2*22;
+        ctx.fillStyle='rgba(4,18,28,0.9)';
+        ctx.beginPath(); ctx.ellipse(cx,cy,92,24,0,0,Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(cx+70,cy-8); ctx.quadraticCurveTo(cx+118,cy-42,cx+138,cy-18);
+        ctx.quadraticCurveTo(cx+104,cy+2,cx+76,cy+10); ctx.fill();
+        ctx.fillStyle='rgba(255,244,214,0.95)';
+        ctx.beginPath(); ctx.arc(cx+126,cy-24,3.4,0,Math.PI*2); ctx.fill();
+      }
+    }
+    // two boys on shore, red scarf in wind (drawn with temp camX)
+    var savedCam=camX; camX=0;
+    var red={x:W*0.34,y:GROUND+8,vx:0,vy:0,face:1,crouch:false,onGround:true,swimming:false,runPhase:0,h:56,scarf:'#a51f26',name:'Red'};
+    var blue={x:W*0.34+52,y:GROUND+8,vx:0,vy:0,face:1,crouch:false,onGround:true,swimming:false,runPhase:0,h:56,scarf:'#2b6cb0',name:'Blue'};
+    drawBoy(red); drawBoy(blue);
+    camX=savedCam;
+    // birds
+    if (t>=9) {
+      ctx.strokeStyle='rgba(60,40,20,0.85)'; ctx.lineWidth=2.4;
+      for (var bi2=0;bi2<7;bi2++){
+        var bx=((bi2*170+time*36)%(W+160))-80, by=92+bi2*17+Math.sin(time*2+bi2)*7, flap=Math.sin(time*9+bi2)*6;
+        ctx.beginPath(); ctx.moveTo(bx-13,by+flap); ctx.quadraticCurveTo(bx,by-6,bx,by);
+        ctx.quadraticCurveTo(bx,by-6,bx+13,by+flap); ctx.stroke();
+      }
+    }
+    // captions / credits roll
+    ctx.textAlign='center'; ctx.fillStyle=t>=8?'rgba(58,38,14,0.95)':'rgba(238,246,252,0.95)';
+    ctx.font='italic 27px Georgia, serif';
+    var cap = t<3?'The gate breaks.' : t<6?'The flood takes the facility.' :
+      t<9?'Morning. The heart is silent.' : t<12?'The sleepers lift their heads.' :
+      t<15?'The creatures swim out to sea.' : 'Two boys. One red scarf. The wind.';
+    ctx.fillText(cap,W/2,86);
+    if (t>=13) {
+      var cy2=H-40-(t-13)*34;
+      ctx.font='400 30px Georgia, serif'; ctx.fillText('B E L O W',W/2,cy2);
+      ctx.font='15px Georgia, serif';
+      ctx.fillText('A game by Afzal E Services',W/2,cy2+34);
+      ctx.fillText('Story · Art · Puzzles · Sound — original',W/2,cy2+60);
+      if (scarfCount()>=15) ctx.fillText('🧣 All 15 secret scarves found',W/2,cy2+90);
+    }
+    ctx.textAlign='left';
+    ctx.fillStyle='#000'; ctx.fillRect(0,0,W,26); ctx.fillRect(0,H-26,W,26);
+    if (t<1) { ctx.fillStyle='rgba(255,255,255,'+(0.55*(1-t))+')'; ctx.fillRect(0,0,W,H); }
+  }
+
   /* ============================== test harness ============================== */
   window.__test = {
     start: function (m, stage) { startGame(m || 'solo', stage || selectedStage); },
@@ -4308,6 +4790,11 @@ if (p.onGround && Math.abs(p.vx) > 24) {
     envInfo: function () { var e = env(); var on = 0; for (var i = 0; i < PMAX; i++) if (parts[i].on) on++;
       return { stage: currentStage, prop: e.prop, part: e.part, amb: e.amb, light: e.light, sky: e.sky, particles: on, particleCap: PMAX, shake: shakeMag }; },
     settings: function () { return JSON.parse(JSON.stringify(settings)); },
+    setAction: function(v){ keys.action=!!v; if(v) actionEdge=true; refreshInput(); },
+    finalState: function(){ return {finalSeq:finalSeq, danger:dangerLevel, camZoom:camZoom, surface:surfaceName(),
+      wheel:S&&S.wheelProgress!==undefined?S.wheelProgress:null, tied:S&&S.tied, trueDoor:S&&S.trueDoor,
+      captured:S&&S.captured, hookUsed:S&&S.hookUsed, uncoupled:S&&S.uncoupled}; },
+    setSettings: function(o){ Object.assign(settings,o); saveSettings(); syncSettingsUI(); },
     toggleSound: toggleSound,
     toggleVibration: toggleVibration,
     showPanel: showShellPanel,

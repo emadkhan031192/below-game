@@ -7,7 +7,7 @@ landscape WebView for the Play Store.
 
 - **Package:** `com.afzaleservices.below`
 - **App name:** BELOW
-- **Version:** 1.0.0+1 (in `pubspec.yaml` — bump there for every release)
+- **Version:** 1.1.0+2 (in `pubspec.yaml` — bump there for every release)
 - **minSdk 24 · targetSdk 36 · compileSdk 36**
 - **Pinned tooling:** Flutter 3.38.0 (stable) · Dart ^3.10.0 · Java 17 ·
   AGP 8.11.1 · Kotlin 2.2.20 · Gradle 8.14 · `webview_flutter` 4.13.1
